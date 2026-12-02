@@ -13,6 +13,12 @@
   var EXAMPLE = "Example: The one that was always on in my best friend’s car.";
   var TYPED = "Hey Ya! Windows down on the way to school. I still know every word.";
   var PAUSE_AFTER = "school."; // short human pause after this
+  var SAT = {
+    q: "What\u2019s your ideal way to spend a Saturday?",
+    eg: "Example: Farmers market, then a long nap.",
+    maya: "Slow coffee, a long walk, zero plans.",
+    you: "Pancakes, then the trail with the dog."
+  };
   var HOME = [
     { name: "Sunday Supper Club", img: "group-supper", date: "11/28/2026", q: "What’s a phrase you use that nobody else says?" },
     { name: GROUP, img: "group-porch", date: "12/1/2026", q: "What’s your ideal way to spend a Saturday?", tap: true },
@@ -23,7 +29,8 @@
   // ---- timing (ms) -----------------------------------------------------
   var T = {
     intro: 900, homeHold: 1500, press: 430,
-    slide: 500, readHold: 2700,
+    slide: 500, readHold: 2300,
+    tap: 380, fold: 650, betweenTaps: 350, songHold: 1900,
     scroll: 850, focus: 380,
     charsPerSec: 28, sentencePause: 480, afterType: 520,
     submitPress: 190, submittedHold: 2500, toastOut: 450,
@@ -46,6 +53,17 @@
 
   function av(name) { return '<img class="wv-av" src="' + IMG + name + '.jpg" alt="" width="112" height="112" decoding="async">'; }
 
+  function resp(img, name, when, text, cls) {
+    return '<div class="wv-resp' + (cls ? " " + cls : "") + '"><div class="wv-resp-meta">' + av(img) + "<b>" + name + "</b><time>" + when + "</time></div><p>" + text + "</p>" +
+      '<span class="wv-reply">' + I.reply + "Reply</span></div>";
+  }
+  function prompt(id, date, q, stack, body, open) {
+    return '<div class="wv-prompt' + (open ? " is-open" : "") + '" data-p="' + id + '">' +
+      '<div class="wv-prompt-top"><span class="wv-prompt-date">' + date + '</span><span class="wv-stack">' + stack + "</span></div>" +
+      '<span class="wv-prompt-q">' + q + "</span>" +
+      (body ? '<div class="wv-prompt-body"><div>' + body + "</div></div>" : "") + '<span class="wv-ripple"></span></div>';
+  }
+
   function markup() {
     var cards = HOME.map(function (g) {
       return '<div class="wv-gcard"' + (g.tap ? " data-tap" : "") + ">" +
@@ -64,22 +82,17 @@
         '<div class="wv-scroll"><div class="wv-thread">' +
           '<div class="wv-tools"><div class="wv-search">' + I.search + 'Search...</div><span class="wv-next">Next prompt in 1 day</span></div>' +
           '<div class="wv-chips"><span class="wv-chip wv-chip--new">2 New Responses</span><span class="wv-chip wv-chip--gold">0 Unanswered</span></div>' +
-          '<div class="wv-prompt"><div class="wv-prompt-top"><span class="wv-prompt-date">12/1</span><span class="wv-stack">' + av("maya") + av("jordan") + "</span></div>" +
-            '<span class="wv-prompt-q">What’s your ideal way to spend a Saturday?</span></div>' +
-          '<div class="wv-open">' +
-            '<div class="wv-prompt-top"><span class="wv-prompt-date">11/30</span><span class="wv-stack">' + av("maya") + av("jordan") + av("you").replace('class="wv-av"', 'class="wv-av is-out" data-mine-av') + "</span></div>" +
-            '<span class="wv-open-q">' + QUESTION + "</span>" +
-            '<span class="wv-open-eg">' + EXAMPLE + "</span>" +
-            '<div class="wv-resp"><div class="wv-resp-meta">' + av("maya") + "<b>Maya</b><time>17h ago</time></div><p>Mr. Brightside. Sophomore homecoming.</p>" +
-              '<span class="wv-reply">' + I.reply + "Reply</span></div>" +
-            '<div class="wv-resp wv-resp--nested"><div class="wv-resp-meta">' + av("jordan") + "<b>Jordan</b><time>2h ago</time></div><p>I can still see you dancing.</p>" +
-              '<span class="wv-reply">' + I.reply + "Reply</span></div>" +
-            '<div class="wv-mine-wrap"><div><div class="wv-resp wv-resp--mine"><div class="wv-resp-meta">' + av("you") + "<b>You</b><time>Just now</time></div><p>" + TYPED + "</p>" +
-              '<span class="wv-reply">' + I.reply + "Reply</span></div></div></div>" +
+          prompt("sat", "12/1", SAT.q, av("maya") + av("you"),
+            '<span class="wv-prompt-eg">' + SAT.eg + "</span>" +
+            resp("maya", "Maya", "3h ago", SAT.maya) + resp("you", "You", "1h ago", SAT.you), true) +
+          prompt("song", "11/30", QUESTION, av("maya") + av("jordan") + av("you").replace('class="wv-av"', 'class="wv-av is-out" data-mine-av'),
+            '<span class="wv-prompt-eg">' + EXAMPLE + "</span>" +
+            resp("maya", "Maya", "17h ago", "Mr. Brightside. Sophomore homecoming.") +
+            resp("jordan", "Jordan", "2h ago", "I can still see you dancing.", "wv-resp--nested") +
+            '<div class="wv-mine-wrap"><div>' + resp("you", "You", "Just now", TYPED, "wv-resp--mine") + "</div></div>" +
             '<div class="wv-composer"><div class="wv-textarea"><span class="wv-typed wv-placeholder">Share your thoughts...</span><span class="wv-caret"></span></div>' +
-              '<div class="wv-composer-foot"><span class="wv-counter">0/2000 characters</span><span class="wv-submit">Submit</span></div></div>' +
-          "</div>" +
-          '<div class="wv-prompt"><div class="wv-prompt-top"><span class="wv-prompt-date">11/29</span></div><span class="wv-prompt-q">What’s a phrase you use that nobody else says?</span></div>' +
+              '<div class="wv-composer-foot"><span class="wv-counter">0/2000 characters</span><span class="wv-submit">Submit</span></div></div>', false) +
+          prompt("phrase", "11/29", "What’s a phrase you use that nobody else says?", "", "", false) +
         "</div></div>" +
       "</div>" +
 
@@ -98,7 +111,7 @@
 
     var $ = function (s) { return root.querySelector(s); };
     var el = {
-      stage: $(".wv-stage"), tap: $("[data-tap]"), thread: $(".wv-thread"), open: $(".wv-open"),
+      stage: $(".wv-stage"), tap: $("[data-tap]"), thread: $(".wv-thread"), sat: $('[data-p="sat"]'), song: $('[data-p="song"]'),
       textarea: $(".wv-textarea"), typed: $(".wv-typed"), counter: $(".wv-counter"), submit: $(".wv-submit"),
       mine: $(".wv-mine-wrap"), mineAv: $("[data-mine-av]"), toast: $(".wv-toast")
     };
@@ -137,10 +150,12 @@
       el.submit.classList.toggle("is-ready", !empty);
     }
     function scrollTo(y) { el.thread.style.transform = y ? "translateY(" + -y + "px)" : ""; }
-    function composerScroll() { return Math.max(0, el.open.offsetTop - 12); }
+    function composerScroll() { return Math.max(0, el.song.offsetTop - 12); }
+    function openPrompt(which) { el.sat.classList.toggle("is-open", which === "sat"); el.song.classList.toggle("is-open", which === "song"); }
+    async function tapOn(node, g) { node.classList.add("is-pressed"); await wait(T.tap, g); node.classList.remove("is-pressed"); }
 
     function reset() {
-      root.dataset.view = "home";
+      root.dataset.view = "home"; openPrompt("sat");
       scrollTo(0); setText(0);
       el.textarea.classList.remove("is-focus", "is-typing");
       el.submit.classList.remove("is-pressed");
@@ -148,7 +163,7 @@
       el.toast.classList.remove("is-in"); el.tap.classList.remove("is-pressed");
     }
     function showSubmitted() { // key frame 05, used as the static state
-      root.dataset.view = "group";
+      root.dataset.view = "group"; openPrompt("song");
       scrollTo(composerScroll()); setText(0);
       el.mine.classList.add("is-in"); el.mineAv.classList.remove("is-out");
     }
@@ -165,11 +180,15 @@
         await wait(T.homeHold, g);
         el.tap.classList.add("is-pressed"); await wait(T.press, g); el.tap.classList.remove("is-pressed");
 
-        // 2. Group opens, read Maya's answer
+        // 2. Group opens on the question that was tapped
         setStep("group"); root.dataset.view = "group";
         await wait(T.slide + T.readHold, g);
 
-        // 3. Scroll to composer
+        // 3. Close it, open the song question, read Maya's answer
+        setStep("switch"); await tapOn(el.sat, g); openPrompt(null); await wait(T.fold + T.betweenTaps, g);
+        await tapOn(el.song, g); openPrompt("song"); await wait(T.fold + T.songHold, g);
+
+        // Scroll to composer
         setStep("scroll"); scrollTo(composerScroll()); await wait(T.scroll, g);
 
         // 4. Typing
