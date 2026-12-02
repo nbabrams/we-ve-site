@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FBF9F8">
+<title>WE'VE — hero animation preview</title>
+<link rel="preload" href="assets/fonts/InstrumentSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/phone/phone.css">
+<style>
+  html, body { margin: 0; background: #FBF9F8; color: #1B1D27; font-family: "Instrument Sans", system-ui, sans-serif; }
+  main { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 32px 16px; box-sizing: border-box; }
+  .slot { width: min(320px, 78vw); }
+  .dev { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #5F6167; }
+  .dev button { font: inherit; color: #1B1D27; background: #fff; border: 1px solid #E8E8E9; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  .dev button:focus-visible { outline: 2px solid #363F2D; outline-offset: 2px; }
+  .dev output { min-width: 5.5em; }
+</style>
+</head>
+<body>
+<main>
+  <!-- Preview page only. The landing page will reuse the block below as-is. -->
+  <div class="slot">
+    <div class="wv-phone" data-wv-phone></div>
+    <p class="wv-sr-only">A phone showing the WE'VE app: a friend group opens, a friend's answer to the day's question appears, and a new answer is typed and shared.</p>
+  </div>
+  <div class="dev" data-dev>
+    <button type="button" data-act="toggle">Pause</button>
+    <button type="button" data-act="restart">Restart</button>
+    <output aria-live="off"></output>
+  </div>
+</main>
+<script src="assets/phone/phone.js"></script>
+<script>
+  (function () {
+    var phone = WevePhone.mount(document.querySelector("[data-wv-phone]"));
+    var dev = document.querySelector("[data-dev]"), out = dev.querySelector("output"), tog = dev.querySelector('[data-act="toggle"]');
+    out.textContent = phone.step; phone.onStep(function (s) { out.textContent = s; });
+    dev.addEventListener("click", function (e) {
+      var act = e.target.getAttribute && e.target.getAttribute("data-act");
+      if (act === "restart") { phone.restart(); tog.textContent = "Pause"; }
+      if (act === "toggle") { if (phone.paused) phone.play(); else phone.pause(); tog.textContent = phone.paused ? "Play" : "Pause"; }
+    });
+  })();
+</script>
+</body>
+</html>
